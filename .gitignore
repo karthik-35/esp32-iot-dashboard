@@ -1,0 +1,15 @@
+secrets.h
+.env
+.env.*
+!.env.example
+
+*.key
+*.pem
+*.p12
+*.pfx
+
+build/
+*.bin
+*.elf
+*.hex
+*.log

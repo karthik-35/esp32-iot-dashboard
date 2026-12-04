@@ -2,17 +2,12 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <WiFiClientSecure.h>
+#include "secrets.h"
 
 #define DHTPIN 4
 #define DHTTYPE DHT22
 
-const char* ssid = "1107 U2";
-const char* password = "Neff@123!";
-
-const char* mqtt_server = "0e73950671cd46ad89adc7aa71f60529.s1.eu.hivemq.cloud";
 const int mqtt_port = 8883;
-const char* mqtt_user = "esp32user";
-const char* mqtt_pass = "Esp32pass1";
 
 DHT dht(DHTPIN, DHTTYPE);
 WiFiClientSecure espClient;
@@ -22,6 +17,12 @@ void setup() {
   Serial.begin(115200);
   dht.begin();
 
+  if (!ssid[0] || !password[0] || !mqtt_server[0] || !mqtt_user[0] || !mqtt_pass[0] || !mqtt_root_ca[0]) {
+    Serial.println("Configure secrets.h credentials and the broker trusted root CA before connecting.");
+    while (true) { delay(1000); }
+  }
+
+  espClient.setCACert(mqtt_root_ca);
   WiFi.begin(ssid, password);
   Serial.print("Connecting to WiFi");
   while (WiFi.status() != WL_CONNECTED) {
@@ -30,7 +31,6 @@ void setup() {
   }
   Serial.println("\nWiFi connected!");
 
-  espClient.setInsecure();
   client.setServer(mqtt_server, mqtt_port);
   Serial.println("Connecting to HiveMQ...");
 }
